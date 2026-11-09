@@ -72,13 +72,6 @@
     padding:7px 10px;width:280px;max-width:100%;background:var(--white);
   }
   .custom-heading-field input:focus{outline:2px solid var(--brass-light);outline-offset:1px;}
-  .custom-heading-field textarea{
-    font-family:'Inter',sans-serif;font-size:13px;color:var(--ink);
-    border:1px solid var(--paper-line);border-radius:3px;
-    padding:7px 10px;width:280px;max-width:100%;background:var(--white);
-    resize:vertical;line-height:1.4;overflow:hidden;
-  }
-  .custom-heading-field textarea:focus{outline:2px solid var(--brass-light);outline-offset:1px;}
 
   /* Upload state */
   #dropzone{
@@ -452,44 +445,11 @@
   }
   .custom-si-tag{color:var(--brass);}
 
-  /* ---- Printable cards (blank & scored) — rendered into #printArea and printed
-         directly from this page, no popup window involved ---- */
-  #printArea{ display:none; }
-  @page { size: landscape; margin: 0.5in; }
-  #printArea .page{ page-break-after: always; padding: 4px 2px; max-width: 7.5in; font-family: Georgia, 'Times New Roman', serif; color:#111; }
-  #printArea .page:last-child{ page-break-after: auto; }
-  #printArea .pagetop{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px; }
-  #printArea .pageheading{ font-size:9.5px; color:#777; text-transform:uppercase; letter-spacing:.05em; text-align:right; white-space:nowrap; }
-  #printArea .cardhead{ font-size:12px; font-weight:700; }
-  #printArea .quotanote{ font-size:8.5px; font-weight:400; color:#555; }
-  #printArea table.cardtable{ border-collapse:collapse; width:100%; table-layout:fixed; }
-  #printArea .namecol{ width:150px; }
-  #printArea .turncol{ width:26px; }
-  #printArea .th{ border:1px solid #999; background:#eee; font-weight:700; font-size:9px; padding:2px 1px; text-align:center; }
-  #printArea .th.turn{ background:#d8d8d8; }
-  #printArea .nameHead{ text-align:left; padding-left:5px; }
-  #printArea .pname{ border:1px solid #999; font-size:8.5px; font-weight:700; text-align:left; padding:2px 5px; white-space:nowrap; }
-  #printArea .pmeta{ font-weight:400; color:#555; }
-  #printArea .netlabel{ font-weight:400; font-style:italic; color:#666; font-size:7.5px; }
-  #printArea .blankbox{ border:1px solid #999; font-size:9px; padding:2px 1px; text-align:center; height:20px; position:relative; }
-  #printArea .blankbox.sum{ background:#f4f4f4; font-weight:700; }
-  #printArea .blankbox.tot{ background:#e2e2e2; font-weight:700; }
-  #printArea .blankbox.birdie::after{ content:''; position:absolute; inset:2px; border:1px solid #2E5540; border-radius:50%; pointer-events:none; }
-  #printArea .blankbox.bogey::after{ content:''; position:absolute; inset:3px; border:1px solid #9C4A34; pointer-events:none; }
-  #printArea .netrow .netbox{ border:1px solid #ccc; font-size:7.5px; padding:1px; text-align:center; color:#2E5540; background:#F7FAF8; }
-  #printArea .netrow .netbox.sum, #printArea .netrow .netbox.tot{ font-weight:700; background:#EAF1EC; }
-  #printArea .netrow .pname{ border-left:1px solid #999; border-right:1px solid #999; border-bottom:1px solid #999; border-top:none; }
-  #printArea .pdots{ position:absolute; top:2px; right:2px; display:flex; gap:1px; }
-  #printArea .pdots i{ width:3px; height:3px; border-radius:50%; background:#333; border:0.4px solid #333; display:inline-block; }
-  #printArea .cardkey{ font-size:7.5px; color:#555; margin-top:3px; }
-  #printArea .gamedetails{ font-size:8px; color:#333; margin-top:3px; border-top:1px solid #ccc; padding-top:3px; white-space:pre-wrap; }
-
   @media print{
-    *{ -webkit-print-color-adjust: exact; print-color-adjust: exact; color-adjust: exact; }
-    body{background:#fff;padding:0;margin:0;}
-    body > *{ display:none !important; }
-    #printArea{ display:block !important; }
-    #printArea .page{ display:block !important; }
+    body{background:#fff;padding:0;}
+    #dropzone,#controls,.legend,.new-file-btn,footer{display:none !important;}
+    .round-block{display:block !important;box-shadow:none;border:none;page-break-after:always;}
+    .round-block:not(.active){display:none !important;}
   }
 </style>
 </head>
@@ -507,7 +467,7 @@
       </div>
       <div class="custom-heading-field">
         <label for="gameDetailsInput">Game details for printed cards (optional)</label>
-        <textarea id="gameDetailsInput" rows="1" placeholder="e.g. format, stakes, skins rules"></textarea>
+        <input type="text" id="gameDetailsInput" placeholder="e.g. format, stakes, skins rules">
       </div>
     </div>
   </header>
@@ -531,7 +491,6 @@
       </label>
       <button class="edit-si-btn" id="editSiBtn">Edit tee S.I.</button>
       <button class="edit-si-btn" id="printBlankBtn" style="background:var(--fairway);border-color:var(--fairway);">Print blank cards</button>
-      <button class="edit-si-btn" id="printScoredBtn" style="background:var(--brass);border-color:var(--brass);">Print scorecards (with scores)</button>
       <button class="new-file-btn" id="newFileBtn">Load different file</button>
     </div>
   </div>
@@ -548,8 +507,6 @@
 
   <footer>Parsed locally in your browser — nothing is uploaded anywhere</footer>
 </div>
-
-<div id="printArea"></div>
 
 <div class="modal-overlay" id="siModalOverlay">
   <div class="modal">
@@ -596,17 +553,11 @@
 
   // ---------- Game details (persisted, shown at the bottom of printed cards) ----------
   const GAME_DETAILS_KEY = 'sgScorecardGameDetails';
-  function autoGrowGameDetails(){
-    gameDetailsInput.style.height = 'auto';
-    gameDetailsInput.style.height = gameDetailsInput.scrollHeight + 'px';
-  }
   try {
     const savedDetails = localStorage.getItem(GAME_DETAILS_KEY);
     if (savedDetails) gameDetailsInput.value = savedDetails;
   } catch (e) { /* storage unavailable */ }
-  autoGrowGameDetails();
   gameDetailsInput.addEventListener('input', () => {
-    autoGrowGameDetails();
     try { localStorage.setItem(GAME_DETAILS_KEY, gameDetailsInput.value); }
     catch (e) { /* storage unavailable — value still works for this session */ }
   });
@@ -735,49 +686,12 @@
   const printBlankBtn = document.getElementById('printBlankBtn');
   printBlankBtn.addEventListener('click', () => { printAllBlankCards(); });
 
-  const printScoredBtn = document.getElementById('printScoredBtn');
-  printScoredBtn.addEventListener('click', () => { printAllScoredCards(); });
-
-  function buildCompactCardHtml(round, pageHeadingText, gameDetailsText, mode){
-    mode = mode || 'blank';
-    const scored = mode === 'scored';
+  function buildCompactCardHtml(round, pageHeadingText, gameDetailsText){
     const numHoles = round.numHoles;
     const cols = round.holeCols;
     const isEighteen = numHoles === 18;
     const turn = isEighteen ? 9 : numHoles;
     const teesInRound = distinctTees(round);
-
-    // Null-safe running sum: real CSV Out/In/Total win if present; otherwise sum only
-    // the holes that actually have a score, and show a dash if nothing's been scored yet.
-    function playerGrossSums(p){
-      let outRun = 0, inRun = 0, outCount = 0, inCount = 0;
-      p.gross.forEach((score, i) => {
-        if (score === null) return;
-        const holeNum = parseInt(cols[i].label,10);
-        if (isEighteen && holeNum <= turn) { outRun += score; outCount++; }
-        else { inRun += score; inCount++; }
-      });
-      const out = p.grossOut !== null && p.grossOut !== undefined ? p.grossOut : (outCount > 0 ? outRun : null);
-      const inn = p.grossIn !== null && p.grossIn !== undefined ? p.grossIn : (inCount > 0 ? inRun : null);
-      const tot = p.grossTotal !== null && p.grossTotal !== undefined ? p.grossTotal : ((outCount + inCount) > 0 ? (outRun + inRun) : null);
-      return { out, inn, tot };
-    }
-    function playerNetSums(p, playerSi){
-      let outRun = 0, inRun = 0, outCount = 0, inCount = 0;
-      const netVals = p.gross.map((score, i) => {
-        if (score === null) return null;
-        const strokes = strokesForHole(p.handicap, playerSi[i], numHoles);
-        const net = score - strokes;
-        const holeNum = parseInt(cols[i].label,10);
-        if (isEighteen && holeNum <= turn) { outRun += net; outCount++; }
-        else { inRun += net; inCount++; }
-        return net;
-      });
-      const out = outCount > 0 ? outRun : null;
-      const inn = inCount > 0 ? inRun : null;
-      const tot = (outCount + inCount) > 0 ? (outRun + inRun) : null;
-      return { netVals, out, inn, tot };
-    }
 
     // Same as headerCells but leaves the OUT/IN/TOT columns blank — used for S.I. rows,
     // where a running total doesn't mean anything.
@@ -841,41 +755,12 @@
         const dots = (strokes > 0 && !round.isQuota)
           ? `<span class="pdots">${'<i></i>'.repeat(Math.min(strokes,2))}</span>`
           : '';
-        const score = p.gross[i];
-        const parVal = round.par[i];
-        let cellClass = 'blankbox';
-        if (scored && score !== null && parVal){
-          if (score <= parVal - 1) cellClass += ' birdie';
-          else if (score >= parVal + 1) cellClass += ' bogey';
-        }
-        const cellContent = scored ? (score !== null ? score : '&ndash;') : '';
-        holeCells += `<td class="${cellClass}">${cellContent}${dots}</td>`;
-        if (isEighteen && parseInt(c.label,10) === turn){
-          const sums = scored ? playerGrossSums(p) : null;
-          holeCells += `<td class="blankbox sum">${scored ? (sums.out !== null ? sums.out : '&ndash;') : ''}</td>`;
-        }
+        holeCells += `<td class="blankbox">${dots}</td>`;
+        if (isEighteen && parseInt(c.label,10) === turn) holeCells += `<td class="blankbox sum"></td>`;
       });
-      const finalSums = scored ? playerGrossSums(p) : null;
-      if (isEighteen) holeCells += `<td class="blankbox sum">${scored ? (finalSums.inn !== null ? finalSums.inn : '&ndash;') : ''}</td>`;
-      holeCells += `<td class="blankbox sum tot">${scored ? (finalSums.tot !== null ? finalSums.tot : '&ndash;') : ''}</td>`;
-      const hcpOrQuota = round.isQuota ? `Q${Math.round(36 - p.handicap)}` : p.handicap;
-      let rowHtml = `<tr><td class="pname">${escapeHtml(p.name)} <span class="pmeta">${escapeHtml(p.tee||'')}&middot;${hcpOrQuota}</span></td>${holeCells}</tr>`;
-
-      if (scored && !round.isQuota){
-        const netData = playerNetSums(p, playerSi);
-        let netCells = '';
-        cols.forEach((c, i) => {
-          const nv = netData.netVals[i];
-          netCells += `<td class="netbox">${nv !== null ? nv : '&ndash;'}</td>`;
-          if (isEighteen && parseInt(c.label,10) === turn){
-            netCells += `<td class="netbox sum">${netData.out !== null ? netData.out : '&ndash;'}</td>`;
-          }
-        });
-        if (isEighteen) netCells += `<td class="netbox sum">${netData.inn !== null ? netData.inn : '&ndash;'}</td>`;
-        netCells += `<td class="netbox sum tot">${netData.tot !== null ? netData.tot : '&ndash;'}</td>`;
-        rowHtml += `<tr class="netrow"><td class="pname netlabel">net</td>${netCells}</tr>`;
-      }
-      return rowHtml;
+      if (isEighteen) holeCells += `<td class="blankbox sum"></td>`;
+      holeCells += `<td class="blankbox sum tot"></td>`;
+      return `<tr><td class="pname">${escapeHtml(p.name)} <span class="pmeta">${escapeHtml(p.tee||'')}&middot;${p.handicap}</span></td>${holeCells}</tr>`;
     });
 
     const parRow = `<tr><td class="pname"><strong>Par</strong></td>${parRowCells()}</tr>`;
@@ -912,46 +797,67 @@
           ${siRows}
         </tbody>
       </table>
-      <div class="cardkey">${round.isQuota ? 'Gross scores only — this format does not use handicap strokes' : '&#9679; 1 stroke &nbsp;&nbsp; &#9679;&#9679; 2 strokes &nbsp;&nbsp; strokes shown per player\'s tee' + (scored ? ' &nbsp;&nbsp; net score shown below each player\'s gross line' : '')}</div>
+      <div class="cardkey">${round.isQuota ? 'Gross scores only — this format does not use handicap strokes' : '&#9679; 1 stroke &nbsp;&nbsp; &#9679;&#9679; 2 strokes &nbsp;&nbsp; strokes shown per player\'s tee'}</div>
       ${gameDetailsText ? `<div class="gamedetails">${gameDetailsText}</div>` : ''}
     `;
   }
 
   function printAllBlankCards(){
     if (!currentData || !currentData.rounds.length) return;
+    const win = window.open('', '_blank');
+    if (!win){
+      alert('Please allow pop-ups to print blank cards.');
+      return;
+    }
     const customHeadingVal = (customHeadingInput.value || '').trim();
     const pageHeadingText = customHeadingVal ? escapeHtml(customHeadingVal) : '';
     const gameDetailsVal = (gameDetailsInput.value || '').trim();
     const gameDetailsText = gameDetailsVal ? escapeHtml(gameDetailsVal) : '';
     const pages = currentData.rounds.map(round =>
-      `<div class="page">${buildCompactCardHtml(round, pageHeadingText, gameDetailsText, 'blank')}</div>`
+      `<div class="page">${buildCompactCardHtml(round, pageHeadingText, gameDetailsText)}</div>`
     ).join('');
-    renderAndPrint(pages);
-  }
 
-  function printAllScoredCards(){
-    if (!currentData || !currentData.rounds.length) return;
-    const customHeadingVal = (customHeadingInput.value || '').trim();
-    const pageHeadingText = customHeadingVal ? escapeHtml(customHeadingVal) : '';
-    const gameDetailsVal = (gameDetailsInput.value || '').trim();
-    const gameDetailsText = gameDetailsVal ? escapeHtml(gameDetailsVal) : '';
-    const pages = currentData.rounds.map(round =>
-      `<div class="page">${buildCompactCardHtml(round, pageHeadingText, gameDetailsText, 'scored')}</div>`
-    ).join('');
-    renderAndPrint(pages);
-  }
+    const doc = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Blank scorecards</title>
+<style>
+  @page { size: landscape; margin: 0.5in; }
+  *{ box-sizing:border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; color-adjust: exact; }
+  body{ font-family: Georgia, 'Times New Roman', serif; color:#111; margin:0; }
+  .page{ page-break-after: always; padding: 4px 2px; max-width: 7.5in; }
+  .page:last-child{ page-break-after: auto; }
+  .pagetop{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px; }
+  .pageheading{ font-size:9.5px; color:#777; text-transform:uppercase; letter-spacing:.05em; text-align:right; white-space:nowrap; }
+  .cardhead{ font-size:12px; font-weight:700; }
+  .quotanote{ font-size:8.5px; font-weight:400; color:#555; }
+  table.cardtable{ border-collapse:collapse; width:100%; table-layout:fixed; }
+  .namecol{ width:150px; }
+  .turncol{ width:26px; }
+  .th{ border:1px solid #999; background:#eee; font-weight:700; font-size:9px; padding:2px 1px; text-align:center; }
+  .th.turn{ background:#d8d8d8; }
+  .nameHead{ text-align:left; padding-left:5px; }
+  .pname{ border:1px solid #999; font-size:8.5px; font-weight:700; text-align:left; padding:2px 5px; white-space:nowrap; }
+  .pmeta{ font-weight:400; color:#555; }
+  .blankbox{ border:1px solid #999; font-size:9px; padding:2px 1px; text-align:center; height:20px; position:relative; }
+  .blankbox.sum{ background:#f4f4f4; }
+  .blankbox.tot{ background:#e2e2e2; font-weight:700; }
+  .pdots{ position:absolute; top:2px; right:2px; display:flex; gap:1px; }
+  .pdots i{ width:3px; height:3px; border-radius:50%; background:#333; border:0.4px solid #333; display:inline-block; }
+  .cardkey{ font-size:7.5px; color:#555; margin-top:3px; }
+  .gamedetails{ font-size:8px; color:#333; margin-top:3px; border-top:1px solid #ccc; padding-top:3px; }
+  .noprint{ margin-top:10px; }
+  @media print{ .noprint{ display:none; } }
+</style>
+</head>
+<body>
+  ${pages}
+  <div class="noprint"><button onclick="window.print()" style="font-size:13px;padding:8px 14px;">Print</button></div>
+</body></html>`;
 
-  // Prints from the current page directly (no new window/tab) — far more reliable than
-  // window.open on mobile browsers, which frequently block or silently swallow popups.
-  function renderAndPrint(pagesHtml){
-    const printArea = document.getElementById('printArea');
-    printArea.innerHTML = pagesHtml;
-    // Give the browser a paint frame to lay out the print content before invoking print.
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        window.print();
-      });
-    });
+    win.document.open();
+    win.document.write(doc);
+    win.document.close();
+    win.focus();
+    setTimeout(() => { try { win.print(); } catch(e){} }, 300);
   }
 
   function rerenderKeepingTab(){
@@ -1188,18 +1094,16 @@
         const grossIn = inCol !== -1 ? (parseInt(r[inCol], 10) || null) : null;
         const grossTotal = totalCol !== -1 ? (parseInt(r[totalCol], 10) || null) : null;
 
-        // Next row (if present, blank col0) holds the format/net row — its 3rd column is
-        // the player's playing handicap for this round (used for net-score strokes, and
-        // for Quota/Team Quota, for deriving quota = 36 - playing handicap).
+        // Next row (if present, blank col0) may hold the format/net row.
         let playingHcp = players[name] ? players[name].handicap : 0;
         let netRow = null;
         let formatName = null;
         const next = rows[i + 1];
         if (next && next[0] === '' && next[1] && !isBlankRow(next)){
-          const numVal = parseFloat(next[2]);
-          formatName = next[1];
-          if (!isNaN(numVal)) playingHcp = numVal;
+          const hcpVal = parseFloat(next[2]);
+          if (!isNaN(hcpVal)) playingHcp = hcpVal;
           netRow = next;
+          formatName = next[1];
           i++;
         }
 
@@ -1330,11 +1234,8 @@
     round.players.forEach(p => {
       const playerSi = effectiveSi(round, p.tee);
       const usesCustomSi = hasOverride(round, p.tee);
-      const hcpOrQuota = round.isQuota
-        ? `Quota ${Math.round(36 - p.handicap)}`
-        : `Hcp ${p.handicap}`;
       html += `<tr class="player-group row-gross">
-        <td class="rowlabel">${escapeHtml(p.name)}<span class="meta">${escapeHtml(p.tee || '')} · ${hcpOrQuota}${usesCustomSi ? ' · <span class="custom-si-tag">custom S.I.</span>' : ''}</span></td>`;
+        <td class="rowlabel">${escapeHtml(p.name)}<span class="meta">${escapeHtml(p.tee || '')} · Hcp ${p.handicap}${usesCustomSi ? ' · <span class="custom-si-tag">custom S.I.</span>' : ''}</span></td>`;
 
       let grossOutRun = 0, grossInRun = 0;
       let grossOutCount = 0, grossInCount = 0;
