@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weekly Dashboard Planner</title>
+<style>
+:root{--bg:#f5f0e1;--card:#fffdf5;--ink:#1f2b25;--mute:#68725f;--green:#1f4d36;--brass:#a8832c;--line:#ddd3b6;--track:#e6dec3;--ok:#2f7d4f;--flag:#b3342b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121b16;--card:#1a2720;--ink:#ece6d2;--mute:#9aa690;--green:#7fc19a;--brass:#d6b25c;--line:#2d3d33;--track:#2a3a31;--ok:#6fc08e;--flag:#e5645a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121b16;--card:#1a2720;--ink:#ece6d2;--mute:#9aa690;--green:#7fc19a;--brass:#d6b25c;--line:#2d3d33;--track:#2a3a31;--ok:#6fc08e;--flag:#e5645a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:960px;margin:0 auto;padding:22px 16px 48px}
+h1{font:700 1.9rem/1.15 Georgia,"Times New Roman",serif;color:var(--green);margin:0 0 18px}
+.lede{color:var(--mute);margin:0 0 20px;max-width:60ch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card.sel{outline:2px solid var(--brass);outline-offset:-1px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.title{all:unset;cursor:pointer;font:700 1.3rem Georgia,"Times New Roman",serif;color:var(--green)}
+.title:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.pill{font-size:.85rem;padding:2px 10px;border-radius:99px;background:var(--track);color:var(--ink);white-space:nowrap}
+.pill.done{background:var(--ok);color:#fff}
+.when{margin:6px 0 10px;font-weight:600}
+.bar{position:relative;height:8px;border-radius:4px;background:var(--track);margin:4px 8px 6px 0}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--green);position:relative;transition:width .25s}
+.bar i::after{content:"";position:absolute;right:-2px;bottom:0;width:2px;height:22px;background:var(--ink)}
+.bar i::before{content:"";position:absolute;right:-14px;bottom:12px;border-left:12px solid var(--flag);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.mute{color:var(--mute);font-size:.9rem}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+label.f{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);gap:3px}
+input[type=text],input[type=date],input[type=number],input[type=url],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+.panel{margin-top:22px}
+.tabs{display:flex;gap:6px;margin-bottom:6px}
+.tab{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 16px;border-radius:99px}
+.tab.on{background:var(--green);color:var(--card);border-color:var(--green)}
+h2{font:700 1.15rem Georgia,"Times New Roman",serif;color:var(--green);margin:20px 0 6px;display:flex;gap:8px;align-items:baseline}
+h2 small{font:400 .85rem system-ui,sans-serif;color:var(--mute)}
+.step{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line)}
+.step label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;flex:1}
+.step input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--green);flex:none}
+.step.done span{color:var(--mute);text-decoration:line-through}
+.nb{all:unset;cursor:pointer;color:var(--brass);padding:4px 8px;font-size:1.1rem}
+.note{width:100%;box-sizing:border-box;margin:6px 0 2px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--green);background:var(--green);color:var(--card);padding:8px 16px;border-radius:6px}
+.btn.alt{background:transparent;color:var(--green)}
+.btn.warn{background:var(--flag);border-color:var(--flag);color:#fff}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 4px}
+.links a{color:var(--green);font-weight:600}
+details{margin-top:8px}
+details summary{cursor:pointer;color:var(--mute)}
+details .fields{grid-template-columns:1fr}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.grp{align-items:center}.grp .gt{flex:1;font-weight:600}.sub{margin-left:28px}.qa{display:flex;gap:8px;margin:12px 0 4px}
+.vt{display:flex;gap:6px;margin:6px 0 4px}.d{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}.dn{font-weight:700;color:var(--green)}.dh{font-size:.8rem;color:var(--mute)}.none{color:var(--mute);font-size:.9rem;padding:7px 0}.band{background:var(--track);border-radius:8px;padding:8px 10px;margin:6px 0}.bt{font-weight:700;color:var(--green)}.gt2{font-weight:600;margin-top:6px}
+.how{margin:0 0 6px 30px;font-size:.9rem;color:var(--mute)}.how summary{cursor:pointer;color:var(--green);font-size:.85rem}.how ol{margin:4px 0 0;padding-left:20px}
+@media print{.how summary{display:none}}.sh{margin:10px 0 2px 28px;font-weight:700;color:var(--green)}
+footer{margin-top:32px;color:var(--mute);font-size:.85rem}footer ul{margin:8px 0 0;padding-left:18px}
+.ph{display:none}
+@page{margin:14mm}
+@media print{
+:root:root:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--green:#1f4d36;--line:#999;--track:#ddd;color-scheme:light;padding:0}
+body{background:#fff;font-size:14px}
+main{max-width:none;padding:0}
+h1,.lede,.qa,.vt,#cards,#linkrow,details:not(.how),footer,.tabs,.nb,.actions{display:none}
+.ph{display:block;margin:0 0 8px;font-size:1rem}
+.ph b{display:block;font:700 1.6rem Georgia,"Times New Roman",serif;color:var(--green)}
+.step{break-inside:avoid;padding:5px 2px}
+h2{break-after:avoid;margin:14px 0 4px}
+.note{border:0;border-bottom:1px solid #999;border-radius:0;background:#fff}
+}
+.fc{max-width:420px;margin:0 auto 18px;break-inside:avoid;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.fc svg{width:100%;height:auto;display:block}
+.fc .th{font:500 14px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink)}
+.fc .ts{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--mute)}
+.fc .box{fill:var(--card);stroke:var(--line)}
+.fc .arr{stroke:var(--mute);stroke-width:1.5;fill:none}
+.fc .dash{fill:none;stroke:var(--mute);stroke-dasharray:4 3}
+.fc .ct rect{fill:light-dark(#E1F5EE,#085041);stroke:light-dark(#0F6E56,#5DCAA5)}
+.fc .ct .th{fill:light-dark(#085041,#9FE1CB)}.fc .ct .ts{fill:light-dark(#0F6E56,#5DCAA5)}
+.fc .cp rect{fill:light-dark(#EEEDFE,#3C3489);stroke:light-dark(#534AB7,#AFA9EC)}
+.fc .cp .th{fill:light-dark(#3C3489,#CECBF6)}.fc .cp .ts{fill:light-dark(#534AB7,#AFA9EC)}
+.fc .cg rect{fill:light-dark(#F1EFE8,#444441);stroke:light-dark(#5F5E5A,#B4B2A9)}
+.fc .cg .th{fill:light-dark(#444441,#D3D1C7)}.fc .cg .ts{fill:light-dark(#5F5E5A,#B4B2A9)}
+</style>
+</head>
+<body>
+<main>
+<h1>Weekly Dashboard Planner</h1>
+<div class="grid" id="cards"></div>
+<div class="actions"><button class="btn alt" id="addev">Add one-off event</button></div>
+<div class="links" id="linkrow"></div>
+<div class="panel" id="list"></div>
+<footer id="ver"></footer>
+</main>
+<script>
+var K='skrew-weekly-v1';
+var NAMES={sat:'Saturday Golf',wed:'Wednesday Golf',thu:'Thursday Golf'};
+var DOWN={sat:6,wed:3,thu:4};
+var FORMATS=['Best Ball','Quota','Team Quota','Ryder Cup','Net Skins'];
+var T=[
+{p:'Registration open',day:'Sunday',tl:'g',f:['Monitor registrations'],s:['Monitor registrations']},
+{p:'Registration closes',day:'Monday',tl:'g',f:['Monitor registrations'],s:['Monitor registrations']},
+{p:'Game format and tee times',day:'Tuesday',tl:'sg',f:['Registrations complete','Create tee time request'],s:[
+'Registrations complete|Review previous pairings and tee times for registered players. Try to minimize the number of repeat pairings when possible|Determine the number of tee times needed|Decide on the game format based on the number of players|If playing Team Format, create temporary teams in Squabbit|Add a temporary course to Squabbit|Create a temporary game format in Squabbit|Create a temporary tee time in Squabbit',
+'Create Tee Time Request - The Villages.net|Time to Play 0848|Earliest Time 0816|Latest Time 1030|Preference - Course|Select Courses - Enter courses in order of preference. Leave recent courses off the list|Select Players - Do not enter guests on this request. Guests can be added after tee time reservations are made. Leave open spots on the request for guests']},
+{p:'Tee sheet',day:'Wednesday',tl:'ggsssgsnn',f:['Get tee time reservation','Add guests to reservation','Update course in Squabbit','Update tee times and players','Refresh player handicaps','Get Hcp Index and course Hcps','Export CSV from Squabbit','Create tee sheet: upload','Send tee sheet to players'],s:[
+'Tee time reservation available from The Villages.net|Print the tee time reservation and save for reference',
+'Add guests to reservation|Create a new reservation and add guests to open tee times that match the existing reservation',
+'Update course in Squabbit|Event Settings/Schedule/Course',
+'Update Tee Times and Players in Squabbit',
+'Refresh all player handicaps in Squabbit|Lock down player handicaps',
+'Player Hcp Index and Course Hcps from the GHIN system|Use the Handicap Calculator in the GHIN system|Manually add Hcps when a player doesn’t have GHIN|Copy or print these details',
+'Export CSV from Squabbit|Event Settings/Actions|Export as CSV|Save the file to your laptop or device',
+'Create Tee Sheet - Upload|Open the Notifications Preparations Master html file|Select Step 1 Import CSV and Tee Sheet|Select the Event Day|Go to Import Squabbit CSV|Select Click to Choose a file|Select the file you downloaded from Squabbit, then scroll down to see the Tee Sheet details|Confirm Tee Times, Players and Tees look correct|No need to verify Hcp Index or Playing Hcp yet. This will be done later',
+'Create Tee Sheet - Send to players|Scroll to the Tee Sheet Email section|Select download PDF and save it to your laptop|Select Copy Subject|Open your email application and compose an email|Paste the copied subject into the subject line of the email|Repeat the same for Copy Recipients (the group email address)|Attach the saved PDF to the email|Send the email']},
+{p:'Handicap checks',day:'Thursday',tl:'gsss',dec:{after:1,no:2,yes:3},f:['Verify index and Hcps','Verify playing HCPs','Check ratings','Check hole HCPs'],s:[
+'Verify Player HCP Index and playing/course Hcps|Log into the GHIN system|Make sure all golfers that are playing are listed in your Golfer Lookup|Select Handicap Calculator and enter the course and players from your Golfer Lookup|If a player doesn’t have GHIN, enter the HCP index manually|Modify the handicap % if needed|When all players are entered, write them down on paper or take screen shots and save them. You will use this to verify playing HCP in Squabbit',
+'Verify playing HCPs are correct in Squabbit|Create the game format in Squabbit|Select Use net scores|Select Use course handicaps|Handicap usage: select either Net Score or Compare with lowest|Select Percentage of handicap. This should match the value you used in the Handicap Calculator in GHIN|Go to Leaderboard in Squabbit, select the format and select round 1|The display shows all players, their Quota or Strokes and Playing HCP. Compare this Playing HCP to the Playing HCP in GHIN',
+'Check Course Ratings when playing HCPs between Squabbit and GHIN don’t match|In the Squabbit event go to Schedule and view the course|Select the tee|Get the Slope and Rating values you see in Squabbit|Go to golfthevillages.com, select Championship Golf, find the course and select course/slope rating|Find the rating for the course and compare it with the values from Squabbit. If they don’t match, update the slope and rating in Squabbit|Go back and verify that playing HCPs between Squabbit and GHIN now match',
+'Check Course Hole HCPs|Go to golfthevillages.com, select Championship Golf and find the course|Select the scorecard|Manually calculate the Hole HCPs based on Men’s HCP (or Ladies HCP) for the courses being played. Compare them to the Hole HCPs on the Squabbit scorecard. If they don’t match, update the course in Squabbit']},
+{p:'Payouts and pre-round',day:'Friday',tl:'gssnnng',f:['Determine payouts','Payouts for game in Squabbit','Payouts for CTP in Squabbit','Payouts in Notifications html','Send pre-round information','Print scorecards','Other settings to remember'],s:[
+'Determine payouts for Game Format and CTP|Game Format: pay 30-40% of field|CTP holes and amount per hole. Start with 2 holes at $4 per hole. If ties in the game leave change after payouts, the change goes to CTP',
+'Update Payouts for Game in Squabbit|Event Settings/Format|For each format select Purse|Update Buy in amount to $5|Make Purse distribution type: Amount for place|Enter payout amounts for each place. If playing a team format, the amount will be split by team members',
+'Update Payouts for CTP in Squabbit|Event settings/Schedule|Hole competitions/messages|Select +|Closest to the pin|Enter hole #s|Leave purse $0|Amount for place|Add payout amount to 1st place',
+'Update Payouts for Game and CTP in Notifications Preparations Master html (the payout amounts are not included in the Squabbit CSV, so they need to be entered twice)|Open the Notifications Preparations Master html|Step 2 Game Information|Payouts and contests: enter payouts for Game format and Closest to pin games|Use the game notes field to include additional info to players',
+'Send Pre Round information to Players|Open Notifications Preparations Master html|Select Step 3 Pre-Round Email|Review Pre Round Group email details|Download pdf, Copy Subject and Copy Recipients and send the email to registered players only',
+'Print Scorecards|Open Notifications Preparations Master html|Select Step 5 Scorecards|Upload the most recent csv file for the event|Confirm players, tee times and Quota/Strokes look correct|Add CTP holes. These are not supplied in the Squabbit csv|Select print blank cards|Save as PDF to your laptop or device|Print cards on card stock paper',
+'Other Settings to remember|Max Hole Score - Double Bogey|Notifications - turn on Birdies and Hole Competitions. All other notifications off|Payouts - check the math']},
+{p:'Event day',day:'Saturday',tl:'gggssn',f:['Handout scorecards','Collect buy-ins and scorecards','Handout winnings','Create next week’s event','Mark event complete','Send results to players'],s:[
+'Handout Scorecards and CTP markers before round',
+'Collect Buy in and Validated Scorecards at end of round',
+'Handout winnings|Pay out money for the game format, 1st place first. When a tie results in a payout for a place with change remaining, always round down|CTP: left over money from the game format goes into the CTP pool|If a team with a Blind Draw is in the money, the Blind Draw doesn’t get a share and a portion of the winnings goes into the CTP pool',
+'Create Event for next week in Squabbit|Go to League Home Page|Select League Settings/Events/Create Events|Create single event. Select upcoming|Follow the prompts to create event|Update tournament date in event settings',
+'Mark the event complete in Squabbit|Event Settings/General',
+'Send results to players after round|Open Squabbit Event Settings/Actions|Select Export as csv and save it to your laptop or other device|Open Notifications Preparations Master html|Step 4 Results and Post Round Email|Select Import Squabbit csv|Confirm game payouts|Add CTP winners|Post round group email: confirm the body of the email looks good|Copy the text or create a pdf|Copy subject|Copy recipients|Compose the email and paste the details|Send the email to the group email address']}
+];
+function pad(n){return String(n).padStart(2,'0')}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function nextDow(w){var t=new Date();t.setDate(t.getDate()+((w-t.getDay()+7)%7));return iso(t)}
+function blank(w){return {date:nextDow(w),course:'',format:'',field:'',checks:{},notes:{}}}
+var DROP=[
+'Remove player (Squabbit)|Event Settings|People|Select the player|Remove user from tournament. This will also remove them from the tee time and team',
+'Change total pot and Payouts (Squabbit)',
+'Change total pot and Payouts (Notifications)',
+'If team game, replace player or switch to Individual game (Squabbit)',
+'If you want to provide updated game info to players before the round, export the updated csv file and import it into the Notifications tool (Notifications)'];
+var S={tv:3,sel:'sat',view:'phase',events:{sat:blank(6),wed:blank(3),thu:blank(4)},links:{}};
+try{var raw=localStorage.getItem(K);if(raw){var L=JSON.parse(raw);if(L&&L.events){S.sel=L.sel||'sat';S.view=L.view||'phase';for(var k in L.events){S.events[k]=Object.assign(S.events[k]||blank(6),L.events[k])}if(!S.events[S.sel])S.sel='sat';if(L.tv!==3){['sat','wed'].forEach(function(k){S.events[k].checks={};S.events[k].notes={}})}}}}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var open={},armed=false,armT;
+function when(d){if(!d)return 'No date set';var x=new Date(d+'T00:00:00'),t=new Date();t.setHours(0,0,0,0);var n=Math.round((x-t)/864e5);
+var txt=x.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+return txt+', '+(n===0?'today':n===1?'tomorrow':n>1?'in '+n+' days':Math.abs(n)+(n===-1?' day ago':' days ago'))}
+function prog(k){var e=S.events[k],tot=0,done=0,status=null;
+tpl(k).forEach(function(ph,pi){var d=0,ids=leaves(ph,pi);ids.forEach(function(id){tot++;if(e.checks[id]){d++;done++}});if(status===null&&d<ids.length)status=ph.p});
+if(done===0)status='Not started';else if(status===null)status='All done';if(status==='Steps')status='In progress';
+return {tot:tot,done:done,pct:Math.round(done/tot*100),status:status}}
+function card(k){var e=S.events[k],p=prog(k);
+return '<section class="card'+(k===S.sel?' sel':'')+'"><div class="row"><button class="title" id="tt-'+k+'" data-sel="'+k+'">'+esc(nm(k))+'</button><span class="pill'+(p.status==='All done'?' done':'')+'" id="st-'+k+'">'+p.status+'</span></div>'+
+'<div class="when" id="wh-'+k+'">'+when(e.date)+'</div><div class="bar"><i id="bar-'+k+'" style="width:'+p.pct+'%"></i></div><div class="mute" id="pc-'+k+'">'+p.done+' of '+p.tot+' steps done</div>'+
+'<div class="fields">'+(e.steps?'<label class="f">Event name<input type="text" data-k="'+k+'" data-f="name" value="'+esc(e.name)+'"></label>':'')+'<label class="f">Date<input type="date" data-k="'+k+'" data-f="date" value="'+e.date+'"></label>'+
+'<label class="f">Course<input type="text" data-k="'+k+'" data-f="course" value="'+esc(e.course)+'"></label>'+
+(e.steps?'<label class="f">Format<input type="text" data-k="'+k+'" data-f="format" value="'+esc(e.format)+'"></label>':'<label class="f">Format<select data-k="'+k+'" data-f="format"><option value="">Not chosen</option>'+FORMATS.map(function(f){return '<option'+(e.format===f?' selected':'')+'>'+f+'</option>'}).join('')+'</select></label>')+
+'<label class="f">Players signed up<input type="number" min="0" data-k="'+k+'" data-f="field" value="'+esc(e.field)+'"></label></div></section>'}
+function cards(){document.getElementById('cards').innerHTML=Object.keys(S.events).map(card).join('')}
+function refresh(k){var e=S.events[k],p=prog(k),s=document.getElementById('st-'+k);document.getElementById('tt-'+k).textContent=nm(k);
+s.textContent=p.status;s.className='pill'+(p.status==='All done'?' done':'');
+document.getElementById('wh-'+k).textContent=when(e.date);
+document.getElementById('bar-'+k).style.width=p.pct+'%';
+document.getElementById('pc-'+k).textContent=p.done+' of '+p.tot+' steps done'}
+function list(){var k=S.sel,e=S.events[k];
+var h='<div class="ph"><b>'+esc(nm(k))+'</b>'+esc(when(e.date))+(e.course?', '+esc(e.course):'')+(e.format?', '+esc(e.format):'')+(e.field?', '+esc(e.field)+' players':'')+'</div><div class="tabs">'+Object.keys(S.events).map(function(x){return '<button class="tab'+(x===k?' on':'')+'" data-sel="'+x+'">'+esc(nm(x))+'</button>'}).join('')+'<button class="tab" id="print" style="margin-left:auto">Print</button></div>'+(e.steps?'':vt())+qa(e);
+(S.view!=='phase'&&!e.steps?[]:tpl(k)).forEach(function(ph,pi){var ids=leaves(ph,pi),d=ids.filter(function(id){return e.checks[id]}).length;
+h+='<h2>'+esc(ph.p)+(ph.day?' ('+pd(ph,k)+')':'')+' <small>'+d+' of '+ids.length+'</small></h2>';
+ph.s.forEach(function(t,si){h+=row(pi+'-'+si,t,e,k)})});
+if(S.view==='phase'&&!e.steps)h+=dropsec(e,k);
+if(S.view==='day'&&!e.steps)h+=dayv(k,e)+dropday(e,k);
+if(S.view==='flow'&&!e.steps)h+=flow(k,e)+flowDrop(e);
+h+=e.steps?'<div class="actions"><input type="text" class="note" id="newstep" placeholder="Add a step" style="flex:1;min-width:180px;margin:0"><button class="btn" id="addstep">Add step</button></div><div class="actions"><button class="btn alt" id="delev">Delete this event</button><span class="mute">Removes this event and its checklist.</span></div>':'<div class="actions"><button class="btn alt" id="reset">Round complete, start next cycle</button><span class="mute">Moves the date forward a week and restarts at the first step. Clears checks and notes, keeps the course.</span></div>';
+document.getElementById('list').innerHTML=h}
+function links(){document.getElementById('linkrow').innerHTML=[['https://thevillages.net','The Villages.net'],['https://golfthevillages.com','Course ratings and scorecards']].map(function(x){return '<a href="'+x[0]+'" target="_blank" rel="noopener">'+x[1]+'</a>'}).join('')}
+document.addEventListener('input',function(ev){var t=ev.target,k=t.dataset.k;
+if(t.dataset.f){S.events[k][t.dataset.f]=t.value;save();refresh(k);if(t.dataset.f==='name')list()}
+else if(t.dataset.note){var e=S.events[S.sel];if(t.value)e.notes[t.dataset.note]=t.value;else delete e.notes[t.dataset.note];save()}});
+document.addEventListener('change',function(ev){var t=ev.target;
+if(t.dataset.c){var e=S.events[S.sel];if(t.checked)e.checks[t.dataset.c]=true;else delete e.checks[t.dataset.c];save();list();refresh(S.sel)}});
+document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;
+if(b.dataset.sel){S.sel=b.dataset.sel;save();cards();list()}
+else if(b.id==='print'){try{window.print()}catch(e){}}
+else if(b.id==='addev')addEvent();
+else if(b.id==='addstep')addStep();
+else if(b.dataset.ds)delStep(+b.dataset.ds);
+else if(b.id==='delev'){if(!armD){armD=true;b.textContent='Click again to confirm';b.className='btn warn';setTimeout(function(){armD=false;var x=document.getElementById('delev');if(x){x.textContent='Delete this event';x.className='btn alt'}},4000)}else{armD=false;delete S.events[S.sel];S.sel='sat';save();cards();list()}}
+else if(b.dataset.n){open[b.dataset.n]=!open[b.dataset.n];list();var n=document.querySelector('[data-note="'+b.dataset.n+'"]');if(n)n.focus()}
+else if(b.id==='reset'){if(!armed){armed=true;b.textContent='Click again to confirm';b.className='btn warn';clearTimeout(armT);armT=setTimeout(function(){armed=false;if(document.getElementById('reset')){b.textContent='Round complete, start next cycle';b.className='btn alt'}},4000)}
+else{armed=false;var e=S.events[S.sel],d=e.date?new Date(e.date+'T00:00:00'):new Date();if(e.date)d.setDate(d.getDate()+7);else d=new Date(nextDow(DOWN[S.sel])+'T00:00:00');
+e.date=iso(d);e.checks={};e.notes={};e.format='';e.field='';e.quick=(e.quick||[]).filter(function(q){return !q.d});open={};save();cards();list()}}});
+var VERSIONS=[['2.12','Removed the two sentences under the heading'],['2.11','Renamed the page heading from Skrewballs Weekly Golf to Weekly Dashboard Planner'],['2.10','Saturday, Create Event for next week: added step 5, update tournament date in event settings'],['2.9','Player drops out: added the optional step to export the updated csv and import it into the Notifications tool to send updated game info to players, with a matching box on the flowchart'],['2.8','Added a Player drops out section from the new worksheet in all three views (steps in By phase and By day, and a flowchart with a team-game decision); Tuesday step 5 now says leave recent courses off the list'],['2.7','Links: removed the Squabbit link and the Edit links box, and added a link to The Villages.net'],['2.6','Removed the group email address from the Send tee sheet and Send results steps so it is not shown on the public web address'],['2.5','Registrations complete: added the step for creating temporary teams in Squabbit when playing a Team Format'],['2.4','Create Tee Time Request, step 6: removed on Wednesday so the step works for every event'],['2.3','Added a third weekly event, Thursday Golf, with its own card, tab and the same three views; its days are the Saturday schedule moved back two days'],['2.2','Updated from Content_for_dashboard_f86cce.xlsx: added the Sunday, Monday and Tuesday tasks, Add guests to reservation on Wednesday, and Mark the event complete plus a longer Send results on Saturday'],['2.1','Added a Flowchart view next to By phase and By day: each day as a color-coded flowchart (Squabbit, Notifications html, other) with the Thursday handicap decision; it is printable and shows ticked tasks'],['2.0','Clean slate: removed all earlier tasks and rebuilt the checklist from Content_for_dashboard_2947ef.xlsx (Wednesday, Thursday, Friday and Saturday), keeping the By phase and By day views'],['1.30','Updated Friday from Content_for_dashboard_21d77b.xlsx: removed Update Payouts for Game and CTP and renamed the three payout tasks'],['1.29','Friday now has only the tasks from the Excel Friday sheet; Update Other Settings moved to No day yet'],['1.28','Create teams moved to Wednesday, after the GHIN handicaps and before the CSV export'],['1.27','Updated from Content_for_dashboard_1.xlsx: tee sheet review and email merged into Create Tee Sheet, Friday tasks added with steps, and three Thursday steps refined'],['1.26','Moved the tasks from the Wednesday thru Friday band (payouts, closest to pin, teams, Update Other Settings) to Friday'],['1.25','Replaced the partly matching tasks with the Wednesday and Thursday tasks from Content_for_dashboard.xlsx, added the missing ones, and added a Steps list under each'],['1.24','Moved the Notifications import step under the Squabbit and Notifications heading, right after Download the CSV file, so days sort in the right order'],['1.23','Added a By day view: a By phase / By day switch groups each event by weekday, with multi-day tasks in a band'],['1.22','Added a Quick add box and a To sort list for jotting down tasks; fixed sub-tasks not showing when printed'],['1.21','Pre-round: tee sheet step now says to open the Notifications tool, go to Step 1 Import CSV & Tee Sheet and import the Squabbit CSV'],['1.20','Renamed the Squabbit heading to Squabbit and Notifications; course and tee times task back to update Squabbit'],['1.19','Squabbit: course and tee times task now says to update Squabbit and Notifications'],['1.18','Moved Download the CSV file to be the second item under the Squabbit heading in Finalize game details'],['1.17','Squabbit: course and tee times task now says to get them from The Villages.net and update Squabbit'],['1.16','Moved Get the course and tee times to be the first item under the Squabbit heading in Finalize game details'],['1.15','Finalize game details: added a Squabbit sub-heading as the first item, with the Squabbit tasks under it'],['1.14','Update Other Settings: added Player Notifications (enable only birdies and hole competitions)'],['1.13','Update Other Settings: added Enable Hide Negative Stats'],['1.12','Update Other Settings: removed the number from the Max Hole Score task'],['1.11','Update Other Settings is now its own heading, starting with 1 - Max Hole Score: Net Double Bogey'],['1.10','Finalize game details: Notification settings task replaced by Update Other Settings (1 - Max Hole Score: Net Double Bogey)'],['1.9','Finalize game details: create teams task now explains team assignment for Quota (random) and Best Ball (balanced) games'],['1.8','Finalize game details: payouts and closest to pin tasks now include entering payouts in Squabbit and Notifications'],['1.7','Finalize game details heading now shows its days: Wednesday thru Friday for Saturday Golf, Sunday thru Tuesday for Wednesday Golf'],['1.6','Finalize game details: handicap task now applies to each player'],['1.5','Finalize game details: course setup task notes that hole handicaps only matter for stroke play formats'],['1.4','Finalize game details: closest to pin task now covers 2 holes, with a standard payout of $4 per hole'],['1.3','Finalize game details: payouts task now covers the game format, with a goal of paying out 30–40% of the field'],['1.2','Finalize game details: handicap task now reads "Confirm course handicaps match between GHIN and Squabbit"'],['1.1','Added version number and change history'],['1.0','Baseline: Saturday and Wednesday checklists, dashboard cards, printing, one-off events, and sub-steps']];
+function ver(){document.getElementById('ver').innerHTML='Version '+VERSIONS[0][0]+'<details><summary>Version history</summary><ul>'+VERSIONS.map(function(v){return '<li><b>'+v[0]+'</b> '+esc(v[1])+'</li>'}).join('')+'</ul></details>'}
+var armD=false;
+function dropsec(e,k){var d=DROP.filter(function(_,i){return e.checks['d-'+i]}).length;return '<h2>Player drops out <small>'+d+' of '+DROP.length+'</small></h2>'+DROP.map(function(t,i){return row('d-'+i,t,e,k)}).join('')}
+function dropday(e,k){return '<div class="d"><div><div class="dn">Player drops out</div></div><div>'+DROP.map(function(t,i){return row('d-'+i,t,e,k)}).join('')+'</div></div>'}
+function fleg(ly){return '<g class="ct"><rect x="50" y="'+ly+'" width="12" height="12" rx="3" stroke-width="0.5"/></g><text class="ts" x="68" y="'+(ly+6)+'" text-anchor="start">Squabbit</text><g class="cp"><rect x="140" y="'+ly+'" width="12" height="12" rx="3" stroke-width="0.5"/></g><text class="ts" x="158" y="'+(ly+6)+'" text-anchor="start">Notifications html</text><g class="cg"><rect x="290" y="'+ly+'" width="12" height="12" rx="3" stroke-width="0.5"/></g><text class="ts" x="308" y="'+(ly+6)+'" text-anchor="start">Other</text>'}
+function fsvg(ttl,b,ly){return '<div class="fc"><svg viewBox="0 0 380 '+(ly+30)+'" role="img" stroke-width="0.5"><title>'+esc(ttl)+'</title><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" style="stroke:var(--mute)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g text-anchor="middle" dominant-baseline="central">'+b+'</g></svg></div>'}
+function flowDrop(e){var c=function(i){return !!e.checks['d-'+i]},sub=function(i){var n=DROP[i].split('|').length-1;return n?n+(n===1?' step':' steps'):'no steps'},cy=328,yb=cy+62;
+var b='<rect class="box" x="50" y="20" width="280" height="32" rx="16" stroke-width="0.5"/><text class="th" x="190" y="36">If a player drops out</text>';
+b+=farr(190,54,190,72)+fbox(50,74,280,50,'Remove player','Squabbit, '+sub(0),'ct',c(0));
+b+=farr(190,126,190,146)+fbox(50,148,280,50,'Change pot and payouts','Squabbit, '+sub(1),'ct',c(1));
+b+=farr(190,200,190,220)+fbox(50,222,280,50,'Change pot and payouts','Notifications, '+sub(2),'cp',c(2));
+b+=farr(190,274,190,292)+'<polygon class="box" points="90,'+cy+' 190,'+(cy-34)+' 290,'+cy+' 190,'+(cy+34)+'" stroke-width="0.5"/><text class="th" x="190" y="'+cy+'">Team game?</text>';
+b+='<path d="M90 '+cy+' L70 '+cy+' L70 '+(yb-2)+'" class="arr" marker-end="url(#fa)"/><text class="ts" x="70" y="'+(cy-10)+'">No</text><path d="M290 '+cy+' L310 '+cy+' L310 '+(yb-2)+'" class="arr" marker-end="url(#fa)"/><text class="ts" x="310" y="'+(cy-10)+'">Yes</text>';
+b+='<rect class="dash" x="40" y="'+yb+'" width="140" height="56" rx="8" stroke-width="0.5"/><text class="th" x="110" y="'+(yb+28)+'">No change</text>'+fbox(200,yb,140,56,'Replace player','or go Individual','ct',c(3));
+var ym=yb+84;
+b+=farr(110,yb+58,110,ym-2)+farr(270,yb+58,270,ym-2)+fbox(50,ym,280,50,'Send updated game info','Optional, Notifications','cp',c(4));
+var ly=ym+50+28;return fsvg('If a player drops out flowchart',b+fleg(ly),ly)}
+function leaves(ph,pi){return ph.s.map(function(_,si){return pi+'-'+si})}
+window.addEventListener('beforeprint',function(){list();document.querySelectorAll('details.how').forEach(function(d){d.open=true})});
+var STARTER=['Confirm the course and tee times','Open registration','Close registration','Create the event in Squabbit','Create the tee sheet and distribute it to players','Distribute game information to players','Collect scorecards and buy-ins','Check Squabbit scores against the scorecards','Pay winners','Send the results to the group'];
+function nm(k){return S.events[k].name||NAMES[k]}
+function tpl(k){var e=S.events[k];return e.steps?[{p:'Steps',s:e.steps}]:T}
+function addEvent(){var id='c'+Date.now().toString(36),e=blank(6);e.name='One-off event';e.date=iso(new Date());e.steps=STARTER.slice();S.events[id]=e;S.sel=id;save();cards();list()}
+function addStep(){var i=document.getElementById('newstep'),v=i.value.trim();if(!v)return;S.events[S.sel].steps.push(v);save();list();refresh(S.sel);document.getElementById('newstep').focus()}
+function delStep(si){var e=S.events[S.sel],nc={},nn={};e.steps.splice(si,1);Object.keys(e.checks).forEach(function(id){var n=+id.split('-')[1];if(n<si)nc[id]=true;else if(n>si)nc['0-'+(n-1)]=true});Object.keys(e.notes).forEach(function(id){var n=+id.split('-')[1];if(n<si)nn[id]=e.notes[id];else if(n>si)nn['0-'+(n-1)]=e.notes[id]});e.checks=nc;e.notes=nn;open={};save();list();refresh(S.sel)}
+document.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target.id==='newstep')addStep()});
+var DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var EVD={sat:'Saturday',wed:'Wednesday',thu:'Thursday'};
+function vt(){return '<div class="vt">'+[['phase','By phase'],['day','By day'],['flow','Flowchart']].map(function(x){return '<button class="tab'+(S.view===x[0]?' on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'}
+var OFF={sat:0,wed:-3,thu:-2};
+function pd(ph,k){return DOW[(DOW.indexOf(ph.day)+OFF[k]+7)%7]}
+function row(id,t,e,k){var c=!!e.checks[id],p=e.steps?[t]:t.split('|');return '<div class="step'+(c?' done':'')+'"><label><input type="checkbox" data-c="'+id+'"'+(c?' checked':'')+'><span>'+esc(p[0])+'</span></label><button class="nb" data-n="'+id+'" title="Add a note" aria-label="Add a note">✎</button>'+(e.steps?'<button class="nb" data-ds="'+id.split('-')[1]+'" title="Delete step" aria-label="Delete step">✕</button>':'')+'</div>'+how(p.slice(1),id)+((open[id]||e.notes[id])?'<input class="note" type="text" data-note="'+id+'" placeholder="Note for this step" value="'+esc(e.notes[id]||'')+'">':'')}
+function dayv(k,e){var by={};
+tpl(k).forEach(function(ph,pi){var d=pd(ph,k);ph.s.forEach(function(t,si){(by[d]=by[d]||[]).push(row(pi+'-'+si,t,e,k))})});
+var ed=DOW.indexOf(EVD[k]),h='';
+for(var i=1;i<=7;i++){var dn=DOW[(ed+i)%7];
+h+='<div class="d"><div><div class="dn">'+dn+'</div>'+(dn===EVD[k]?'<div class="dh">Event day</div>':'')+'</div><div>'+((by[dn]||[]).join('')||'<div class="none">Nothing scheduled</div>')+'</div></div>'}
+return h}
+var CL={s:'ct',n:'cp',g:'cg'};
+function fbox(x,y,w,h,t,sub,c,d){var cx=x+w/2;return '<g class="'+c+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8" stroke-width="0.5"/><text class="th" x="'+cx+'" y="'+(y+h/2-9)+'">'+esc((d?'✓ ':'')+t)+'</text><text class="ts" x="'+cx+'" y="'+(y+h/2+11)+'">'+esc(sub)+'</text></g>'}
+function farr(x1,y1,x2,y2){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="arr" marker-end="url(#fa)"/>'}
+function flow(k,e){var h='';
+T.forEach(function(ph,pi){
+var tk=ph.s.map(function(t,si){var p=t.split('|');return {t:(ph.f&&ph.f[si])||p[0],sub:p.length>1?(p.length-1)+(p.length===2?' step':' steps'):'no steps',c:CL[(ph.tl||'')[si]]||'cg',d:!!e.checks[pi+'-'+si]}});
+var dc=ph.dec,lin=dc?tk.slice(0,dc.after+1):tk,y=74,last=52;
+var b='<rect class="box" x="50" y="20" width="280" height="32" rx="16" stroke-width="0.5"/><text class="th" x="190" y="36">'+esc(pd(ph,k)+': '+ph.p)+'</text>';
+lin.forEach(function(x){b+=farr(190,last+2,190,y-2)+fbox(50,y,280,50,x.t,x.sub,x.c,x.d);last=y+50;y+=74});
+if(dc){var cy=last+56,yb=cy+62,ya=74+dc.after*74+25,n=tk[dc.no],yy=tk[dc.yes];
+b+=farr(190,last+2,190,cy-36)+'<polygon class="box" points="90,'+cy+' 190,'+(cy-34)+' 290,'+cy+' 190,'+(cy+34)+'" stroke-width="0.5"/><text class="th" x="190" y="'+cy+'">HCPs match GHIN?</text>';
+b+='<path d="M90 '+cy+' L70 '+cy+' L70 '+(yb-2)+'" class="arr" marker-end="url(#fa)"/><text class="ts" x="70" y="'+(cy-10)+'">No</text><path d="M290 '+cy+' L310 '+cy+' L310 '+(yb-2)+'" class="arr" marker-end="url(#fa)"/><text class="ts" x="310" y="'+(cy-10)+'">Yes</text>';
+b+=fbox(40,yb,140,56,n.t,n.sub,n.c,n.d)+fbox(200,yb,140,56,yy.t,yy.sub,yy.c,yy.d);
+b+='<path d="M40 '+(yb+28)+' L24 '+(yb+28)+' L24 '+ya+' L48 '+ya+'" class="arr" marker-end="url(#fa)"/><text class="ts" x="190" y="'+(yb+82)+'">No: fix, then verify again</text>';
+last=yb+86}
+if(pi===T.length-1){b+=farr(190,last+2,190,last+22)+'<rect class="dash" x="50" y="'+(last+24)+'" width="280" height="36" rx="8" stroke-width="0.5"/><text class="ts" x="190" y="'+(last+42)+'">Next week: back to '+esc(pd(T[0],k))+'</text>';last=last+60}
+var ly=last+28;
+b+='<g class="ct"><rect x="50" y="'+ly+'" width="12" height="12" rx="3" stroke-width="0.5"/></g><text class="ts" x="68" y="'+(ly+6)+'" text-anchor="start">Squabbit</text><g class="cp"><rect x="140" y="'+ly+'" width="12" height="12" rx="3" stroke-width="0.5"/></g><text class="ts" x="158" y="'+(ly+6)+'" text-anchor="start">Notifications html</text><g class="cg"><rect x="290" y="'+ly+'" width="12" height="12" rx="3" stroke-width="0.5"/></g><text class="ts" x="308" y="'+(ly+6)+'" text-anchor="start">Other</text>';
+var ttl=esc(pd(ph,k)+' '+ph.p+' flowchart');
+h+='<div class="fc"><svg viewBox="0 0 380 '+(ly+30)+'" role="img" stroke-width="0.5"><title>'+ttl+'</title><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" style="stroke:var(--mute)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g text-anchor="middle" dominant-baseline="central">'+b+'</g></svg></div>'});
+return h}
+var hw={};
+function how(s,id){if(!s.length)return '';return '<details class="how" data-hw="'+id+'"'+(hw[id]?' open':'')+'><summary>Steps</summary><ol>'+s.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></details>'}
+document.addEventListener('toggle',function(ev){var d=ev.target;if(d&&d.dataset&&d.dataset.hw)hw[d.dataset.hw]=d.open},true);
+function qa(e){var h='<div class="qa"><input type="text" class="note" id="qtxt" placeholder="Quick add a task you just did or need to do" style="flex:1;min-width:180px;margin:0"><button class="btn" id="qadd">Add</button></div>',q=e.quick||[];
+if(q.length){h+='<h2>To sort <small>'+q.filter(function(x){return x.d}).length+' of '+q.length+'</small></h2>';q.forEach(function(x,i){h+='<div class="step'+(x.d?' done':'')+'"><label><input type="checkbox" data-q="'+i+'"'+(x.d?' checked':'')+'><span>'+esc(x.t)+'</span></label><button class="nb" data-dq="'+i+'" title="Delete" aria-label="Delete">✕</button></div>'})}
+return h}
+function addQ(){var i=document.getElementById('qtxt'),v=i.value.trim();if(!v)return;var e=S.events[S.sel];(e.quick=e.quick||[]).push({t:v,d:false});save();list();document.getElementById('qtxt').focus()}
+document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;if(b.id==='qadd')addQ();else if(b.dataset.v){S.view=b.dataset.v;save();list()}else if(b.dataset.dq!==undefined){S.events[S.sel].quick.splice(+b.dataset.dq,1);save();list()}});
+document.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target.id==='qtxt')addQ()});
+document.addEventListener('change',function(ev){var t=ev.target;if(t.dataset.q!==undefined){S.events[S.sel].quick[+t.dataset.q].d=t.checked;save();list()}});
+cards();list();links();ver();
+</script>
+</body>
+</html>
